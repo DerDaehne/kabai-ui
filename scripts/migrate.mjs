@@ -73,9 +73,45 @@ const sql = postgres({
 	username: user,
 	password,
 	max: 1,
+	connect_timeout: 5,
+	backoff: () => 0, // waitForDatabase() sets the pace
 	onnotice: () => {},
 	ssl: process.env.KABAI_DB_SSL === 'true' ? 'require' : undefined
 });
+
+// After a host reboot Docker starts containers without honouring depends_on,
+// so the database may come up later than this script.
+const DB_WAIT_SECONDS = 60;
+const NOT_READY_YET = new Set([
+	'ECONNREFUSED',
+	'ECONNRESET',
+	'ENOTFOUND',
+	'EAI_AGAIN',
+	'EHOSTUNREACH',
+	'ETIMEDOUT',
+	'CONNECT_TIMEOUT',
+	'CONNECTION_CLOSED',
+	'57P03' // PostgreSQL: "the database system is starting up"
+]);
+
+async function waitForDatabase() {
+	const deadline = Date.now() + DB_WAIT_SECONDS * 1000;
+	let announced = false;
+	for (;;) {
+		try {
+			await sql`SELECT 1`;
+			return;
+		} catch (err) {
+			if (!NOT_READY_YET.has(err.code)) throw err;
+			if (Date.now() >= deadline)
+				throw new Error(`database not reachable after ${DB_WAIT_SECONDS} s (${err.code})`);
+			if (!announced)
+				console.log(`[migrate] database not ready (${err.code}), waiting up to ${DB_WAIT_SECONDS} s`);
+			announced = true;
+			await new Promise((resolve) => setTimeout(resolve, 1000));
+		}
+	}
+}
 
 // Numeric version sort over basenames (V10 correctly sorts after V9)
 const files = readdirSync(MIGRATIONS_DIR)
@@ -113,6 +149,8 @@ const featureProbes = {
 };
 
 try {
+	await waitForDatabase();
+
 	await sql`CREATE TABLE IF NOT EXISTS schema_migrations (
 		version    TEXT PRIMARY KEY,
 		applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
