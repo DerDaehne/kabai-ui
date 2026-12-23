@@ -6,7 +6,10 @@ const schema = z.object({
 	status_id: z.number().int(),
 	type: z.enum(['ticket', 'epic']).optional(),
 	point: z.tuple([z.number(), z.number()]).optional(),
-	attachment_id: z.number().positive().optional()
+	attachment_id: z.number().positive().optional(),
+	slug: z.string().min(1).optional(),
+	position: z.number().min(0).optional(),
+	link: z.object({ kind: z.enum(['blocks']) }).optional()
 });
 
 function firstMessage(input: unknown) {
@@ -24,7 +27,12 @@ describe('validation messages sent to API clients', () => {
 		[{ status_id: 1, type: 1 }, "Expected 'ticket' | 'epic', received number"],
 		[{ status_id: 1, point: [1] }, 'Array must contain at least 2 element(s)'],
 		[{ status_id: 1, point: [1, 2, 3] }, 'Array must contain at most 2 element(s)'],
-		[{ status_id: 1, attachment_id: 0 }, 'Number must be greater than 0']
+		[{ status_id: 1, attachment_id: 0 }, 'Number must be greater than 0'],
+		[[], 'Expected object, received array'],
+		[{ status_id: 1, slug: '' }, 'String must contain at least 1 character(s)'],
+		[{ status_id: 1, position: -1 }, 'Number must be greater than or equal to 0'],
+		[{ status_id: 1, point: 1 }, 'Expected array, received number'],
+		[{ status_id: 1, link: {} }, 'Required']
 	])('keeps the zod 3 wording for %j', (input, message) => {
 		expect(firstMessage(input)).toBe(message);
 	});
