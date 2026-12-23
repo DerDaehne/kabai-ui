@@ -73,8 +73,8 @@ const sql = postgres({
 	username: user,
 	password,
 	max: 1,
-	connect_timeout: 5,
-	backoff: () => 0, // waitForDatabase() sets the pace
+	connect_timeout: 15,
+	backoff: () => 1, // retry after a second instead of the growing default
 	onnotice: () => {},
 	ssl: process.env.KABAI_DB_SSL === 'true' ? 'require' : undefined
 });
@@ -88,6 +88,7 @@ const NOT_READY_YET = new Set([
 	'ENOTFOUND',
 	'EAI_AGAIN',
 	'EHOSTUNREACH',
+	'ENETUNREACH',
 	'ETIMEDOUT',
 	'CONNECT_TIMEOUT',
 	'CONNECTION_CLOSED',
@@ -95,21 +96,32 @@ const NOT_READY_YET = new Set([
 ]);
 
 async function waitForDatabase() {
-	const deadline = Date.now() + DB_WAIT_SECONDS * 1000;
+	let lastError = 'connection closed during login';
+	// A timer, because the driver reconnects forever without raising an error
+	// when the server closes the connection before the login is complete.
+	const giveUp = setTimeout(() => {
+		console.error(
+			`[migrate] FAILED: database not reachable after ${DB_WAIT_SECONDS} s (${lastError})`
+		);
+		process.exit(1);
+	}, DB_WAIT_SECONDS * 1000);
 	let announced = false;
-	for (;;) {
-		try {
-			await sql`SELECT 1`;
-			return;
-		} catch (err) {
-			if (!NOT_READY_YET.has(err.code)) throw err;
-			if (Date.now() >= deadline)
-				throw new Error(`database not reachable after ${DB_WAIT_SECONDS} s (${err.code})`);
-			if (!announced)
-				console.log(`[migrate] database not ready (${err.code}), waiting up to ${DB_WAIT_SECONDS} s`);
-			announced = true;
-			await new Promise((resolve) => setTimeout(resolve, 1000));
+	try {
+		for (;;) {
+			try {
+				await sql`SELECT 1`;
+				return;
+			} catch (err) {
+				if (!NOT_READY_YET.has(err.code)) throw err;
+				lastError = err.code;
+				if (!announced)
+					console.log(`[migrate] database not ready (${err.code}), waiting up to ${DB_WAIT_SECONDS} s`);
+				announced = true;
+				await new Promise((resolve) => setTimeout(resolve, 1000));
+			}
 		}
+	} finally {
+		clearTimeout(giveUp);
 	}
 }
 
