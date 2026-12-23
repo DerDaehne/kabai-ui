@@ -34,8 +34,10 @@ COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/migrations ./migrations
 COPY --from=builder /app/scripts/migrate.mjs ./scripts/migrate.mjs
 
+# Request-Bodies werden vor der Anmeldung gelesen; bewusst der adapter-node-Standard (Bytes).
 ENV NODE_ENV=production \
-    PORT=3000
+    PORT=3000 \
+    BODY_SIZE_LIMIT=524288
 
 EXPOSE 3000
 
