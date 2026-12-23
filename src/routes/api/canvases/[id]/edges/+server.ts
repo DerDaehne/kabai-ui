@@ -1,6 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { getDb } from '$lib/db';
-import { z } from 'zod';
+import { z } from '$lib/zod';
 import type { CanvasEdge } from '$lib/types';
 
 const createEdgeSchema = z.object({
@@ -63,7 +63,7 @@ export const POST: RequestHandler = async ({ request, params, locals }) => {
 		const body = await request.json();
 		const validation = createEdgeSchema.safeParse(body);
 		if (!validation.success) {
-			return json({ ok: false, error: validation.error.errors[0].message }, { status: 400 });
+			return json({ ok: false, error: validation.error.issues[0].message }, { status: 400 });
 		}
 
 		const { from_element_id, to_element_id, label = null } = validation.data;

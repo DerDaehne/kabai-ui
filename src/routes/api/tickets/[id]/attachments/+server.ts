@@ -1,6 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { getDb } from '$lib/db';
-import { z } from 'zod';
+import { z } from '$lib/zod';
 
 // GET /api/tickets/[id]/attachments - Metadaten aller angehängten Bilder
 // (nie die Binärdaten — die liefert GET /api/attachments/[id] fürs <img src>)
@@ -53,7 +53,7 @@ export const POST: RequestHandler = async ({ request, params, locals }) => {
 		const body = await request.json();
 		const validation = linkSchema.safeParse(body);
 		if (!validation.success) {
-			return json({ ok: false, error: validation.error.errors[0].message }, { status: 400 });
+			return json({ ok: false, error: validation.error.issues[0].message }, { status: 400 });
 		}
 
 		const sql = getDb(locals.session.username, locals.session.password);

@@ -1,6 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { getDb } from '$lib/db';
-import { z } from 'zod';
+import { z } from '$lib/zod';
 
 // Validierungsschemas
 const createTaskSchema = z.object({
@@ -73,7 +73,7 @@ export const POST: RequestHandler = async ({ request, params, locals }) => {
 		
 		if (!validation.success) {
 			return json(
-				{ ok: false, error: validation.error.errors[0].message },
+				{ ok: false, error: validation.error.issues[0].message },
 				{ status: 400 }
 			);
 		}

@@ -4,7 +4,7 @@
 	// BottomSheet statt auf einer eigenen Route. onCreated wird nach erfolgreichem
 	// Anlegen aufgerufen (Aufrufer entscheidet über Navigation/Refresh + Exit-Animation).
 	import { onMount } from 'svelte';
-	import { z } from 'zod';
+	import { z } from '$lib/zod';
 	import { Plus, User, Flag } from 'lucide-svelte';
 	import type { BoardStatus, Ticket, TicketType, AttachmentUploadResult } from '$lib/types';
 	import Spinner from '$components/ui/Spinner.svelte';
@@ -102,7 +102,7 @@
 			assignee: assignee.trim() || null
 		});
 		if (!validation.success) {
-			error = validation.error.errors[0].message;
+			error = validation.error.issues[0].message;
 			return;
 		}
 		error = '';

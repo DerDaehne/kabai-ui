@@ -4,7 +4,7 @@
 	// Canvas keinen Slug (V12__Canvas_Schema.sql kennt nur name), dafür eine
 	// Checkbox-Liste bestehender Projekte zum optionalen Sofort-Verknüpfen.
 	import { onMount } from 'svelte';
-	import { z } from 'zod';
+	import { z } from '$lib/zod';
 	import { Plus } from 'lucide-svelte';
 	import Spinner from '$components/ui/Spinner.svelte';
 	import ErrorBanner from '$components/ui/ErrorBanner.svelte';
@@ -52,7 +52,7 @@
 		event.preventDefault();
 		const v = schema.safeParse({ name });
 		if (!v.success) {
-			error = v.error.errors[0].message;
+			error = v.error.issues[0].message;
 			return;
 		}
 		error = '';

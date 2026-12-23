@@ -1,6 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { createSession, testConnection } from '$lib/db';
-import { z } from 'zod';
+import { z } from '$lib/zod';
 
 // Validierungsschema für Login
 const loginSchema = z.object({
@@ -17,7 +17,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		const validation = loginSchema.safeParse(body);
 		if (!validation.success) {
 			return json(
-				{ ok: false, error: validation.error.errors[0].message },
+				{ ok: false, error: validation.error.issues[0].message },
 				{ status: 400 }
 			);
 		}

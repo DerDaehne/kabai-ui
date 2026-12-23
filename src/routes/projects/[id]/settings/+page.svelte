@@ -4,7 +4,7 @@
 	import { page } from '$app/stores';
 	import { fly } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
-	import { z } from 'zod';
+	import { z } from '$lib/zod';
 	import { ArrowLeft, Settings, Trash2, Check } from 'lucide-svelte';
 	import type { Project } from '$lib/types';
 	import Spinner from '$components/ui/Spinner.svelte';
@@ -41,7 +41,7 @@
 
 	async function handleSubmit() {
 		const v = schema.safeParse({ name, description });
-		if (!v.success) { error = v.error.errors[0].message; return; }
+		if (!v.success) { error = v.error.issues[0].message; return; }
 		isSaving = true; error = '';
 		try {
 			const res = await fetch(`/api/projects/${id}`, {

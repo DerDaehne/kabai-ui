@@ -1,6 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { getDb } from '$lib/db';
-import { z } from 'zod';
+import { z } from '$lib/zod';
 import type { CanvasElement } from '$lib/types';
 
 // Ticket #527/#528/#529/#530: Elemente eines Canvas —
@@ -88,7 +88,7 @@ export const POST: RequestHandler = async ({ request, params, locals }) => {
 		const body = await request.json();
 		const validation = createElementSchema.safeParse(body);
 		if (!validation.success) {
-			return json({ ok: false, error: validation.error.errors[0].message }, { status: 400 });
+			return json({ ok: false, error: validation.error.issues[0].message }, { status: 400 });
 		}
 
 		const sql = getDb(locals.session.username, locals.session.password);

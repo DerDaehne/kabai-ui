@@ -1,6 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { getDb } from '$lib/db';
-import { z } from 'zod';
+import { z } from '$lib/zod';
 
 const createRelationSchema = z.object({
 	to_ticket_id: z.number().int().min(1, 'Ziel-Ticket ist erforderlich'),
@@ -58,7 +58,7 @@ export const POST: RequestHandler = async ({ request, params, locals }) => {
 		const body = await request.json();
 		const validation = createRelationSchema.safeParse(body);
 		if (!validation.success) {
-			return json({ ok: false, error: validation.error.errors[0].message }, { status: 400 });
+			return json({ ok: false, error: validation.error.issues[0].message }, { status: 400 });
 		}
 
 		const { to_ticket_id, relation_type } = validation.data;

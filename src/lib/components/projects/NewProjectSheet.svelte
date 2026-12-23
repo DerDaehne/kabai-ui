@@ -3,7 +3,7 @@
 	// Markup/Logik weitgehend unverändert übernommen — läuft jetzt im BottomSheet
 	// statt auf einer eigenen Route. onCreated wird nach erfolgreichem Anlegen
 	// aufgerufen (Aufrufer entscheidet über Navigation/Refresh + Exit-Animation).
-	import { z } from 'zod';
+	import { z } from '$lib/zod';
 	import { Plus } from 'lucide-svelte';
 	import Spinner from '$components/ui/Spinner.svelte';
 	import ErrorBanner from '$components/ui/ErrorBanner.svelte';
@@ -35,7 +35,7 @@
 	async function handleSubmit(event: Event) {
 		event.preventDefault();
 		const v = schema.safeParse({ name, slug, description });
-		if (!v.success) { error = v.error.errors[0].message; return; }
+		if (!v.success) { error = v.error.issues[0].message; return; }
 		error = ''; isLoading = true;
 		try {
 			const res = await fetch('/api/projects', {

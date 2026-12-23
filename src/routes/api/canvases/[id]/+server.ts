@@ -1,6 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { getDb } from '$lib/db';
-import { z } from 'zod';
+import { z } from '$lib/zod';
 import type { Canvas } from '$lib/types';
 
 // Validierungsschema für Update — in diesem Ticket (#526) nur Rename.
@@ -69,7 +69,7 @@ export const PATCH: RequestHandler = async ({ request, params, locals }) => {
 		const validation = updateCanvasSchema.safeParse(body);
 
 		if (!validation.success) {
-			return json({ ok: false, error: validation.error.errors[0].message }, { status: 400 });
+			return json({ ok: false, error: validation.error.issues[0].message }, { status: 400 });
 		}
 
 		const sql = getDb(locals.session.username, locals.session.password);

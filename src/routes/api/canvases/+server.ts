@@ -1,6 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { getDb } from '$lib/db';
-import { z } from 'zod';
+import { z } from '$lib/zod';
 import type { Canvas } from '$lib/types';
 
 // Validierungsschema für Anlegen. Anders als Projects hat Canvas keinen Slug
@@ -76,7 +76,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		const validation = createCanvasSchema.safeParse(body);
 
 		if (!validation.success) {
-			return json({ ok: false, error: validation.error.errors[0].message }, { status: 400 });
+			return json({ ok: false, error: validation.error.issues[0].message }, { status: 400 });
 		}
 
 		const { name, project_ids } = validation.data;

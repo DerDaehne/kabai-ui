@@ -3,7 +3,7 @@
 	// extrahiert, Markup/Logik weitgehend unverändert übernommen — läuft jetzt im
 	// BottomSheet statt auf einer eigenen Route. onCreated wird nach erfolgreichem
 	// Anlegen aufgerufen (Aufrufer entscheidet über Navigation/Refresh + Exit-Animation).
-	import { z } from 'zod';
+	import { z } from '$lib/zod';
 	import { Plus, Bot } from 'lucide-svelte';
 	import Spinner from '$components/ui/Spinner.svelte';
 	import ErrorBanner from '$components/ui/ErrorBanner.svelte';
@@ -37,7 +37,7 @@
 		event.preventDefault();
 		const validation = createStatusSchema.safeParse({ name, display_name, position, agent_role_instruction });
 		if (!validation.success) {
-			error = validation.error.errors[0].message;
+			error = validation.error.issues[0].message;
 			return;
 		}
 		error = '';

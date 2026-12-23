@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { z } from 'zod';
+	import { z } from '$lib/zod';
 	import Spinner from '$components/ui/Spinner.svelte';
 	import type { PageData } from './$types';
 
@@ -30,7 +30,7 @@
 			// Client-seitige Validierung
 			const validation = loginSchema.safeParse({ username, password });
 			if (!validation.success) {
-				error = validation.error.errors[0].message;
+				error = validation.error.issues[0].message;
 				return;
 			}
 			
